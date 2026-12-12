@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Steffen H.</title>
+  <meta name="description" content="Fotografie, Technik und Design.">
+
+  <!-- Tab-Icon (Favicon) für Mac Safari / Chrome / Firefox: Schwarzes 'S' im voll ausgefüllten weißen Kreis -->
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23ffffff'/%3E%3Cpath d='M 80 35 L 30 35 A 7.5 7.5 0 0 0 30 50 L 70 50 A 7.5 7.5 0 0 1 70 65 L 20 65' fill='none' stroke='%231d1d1f' stroke-width='5.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #fbfbfd;
+      color: #1d1d1f;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      touch-action: none;
+    }
+
+    /* Vollflächige, zentrierte Bühne im reinen LoveFrom-Papierweiß */
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #fbfbfd;
+      position: relative;
+    }
+
+    svg#main-stage-svg {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: block;
+      overflow: visible;
+      shape-rendering: geometricPrecision;
+    }
+
+    /* Die geometrische 'S'-Linie – kräftiger im LoveFrom-Stil & GPU-beschleunigt */
+    #lovefrom-s-path {
+      fill: none;
+      stroke: #1d1d1f;
+      stroke-width: 12.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+      will-change: stroke-dashoffset, stroke-dasharray;
+    }
+
+    /* Unsichtbarer, großzügiger Touch- & Klick-Pfad exakt über der Linie (nur in der Ruhephase aktiv) */
+    #lovefrom-s-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 48;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+      cursor: default;
+    }
+
+    #lovefrom-s-hit.is-interactive {
+      pointer-events: stroke;
+      cursor: grab;
+    }
+
+    #lovefrom-s-hit.is-dragging {
+      cursor: grabbing;
+    }
+
+    /* LoveFrom Info-Button oben rechts (exakte Frame-für-Frame i -> × Morph-Animation) */
+    .info-btn {
+      position: fixed;
+      top: 2.25rem;
+      right: 2.5rem;
+      width: 36px;
+      height: 36px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1d1d1f;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .info-btn:hover {
+      opacity: 1;
+    }
+
+    .info-btn:active {
+      transform: scale(0.94);
+    }
+
+    .info-btn svg {
+      width: 32px;
+      height: 32px;
+      display: block;
+      overflow: visible;
+      shape-rendering: geometricPrecision;
+    }
+
+    .info-circle {
+      fill: none;
+      stroke: #1d1d1f;
+      stroke-width: 2.55;
+    }
+
+    .info-dot {
+      fill: #1d1d1f;
+    }
+
+    .info-bar {
+      stroke: #1d1d1f;
+      stroke-width: 2.75;
+      stroke-linecap: round;
+    }
+
+    /* Name oben links */
+    .brand-name {
+      position: fixed;
+      top: 2.35rem;
+      left: 2.5rem;
+      font-family: "SF Pro Display", "SF Pro Text", "SF Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: #1d1d1f;
+      z-index: 30;
+      user-select: none;
+    }
+
+    /* Ruhiges Info-Overlay beim Klick auf das 'i' – komplett deckend weiß, ohne durchscheinendes 'S' */
+    .info-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: #fbfbfd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      z-index: 20;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s ease;
+    }
+
+    .info-overlay.is-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    #info-stage-svg {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: block;
+      pointer-events: none;
+      shape-rendering: geometricPrecision;
+    }
+
+    #info-orbit-path {
+      fill: none;
+      stroke: #1d1d1f;
+      stroke-width: 12.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      will-change: stroke-dashoffset;
+    }
+
+    .info-content {
+      position: relative;
+      z-index: 2;
+      max-width: 760px;
+      text-align: center;
+      padding: 1.5rem 2.25rem;
+      transform: translateY(6px);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .info-overlay.is-visible .info-content {
+      transform: translateY(0);
+    }
+
+    .info-text {
+      font-family: "SF Pro Display", "SF Pro Text", "SF Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: clamp(1.75rem, 3.2vw, 2.65rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      color: #1d1d1f;
+      user-select: none;
+    }
+
+    @media (max-width: 640px) {
+      .info-btn {
+        top: 1.5rem;
+        right: 1.5rem;
+      }
+      .brand-name {
+        top: 1.6rem;
+        left: 1.5rem;
+        font-size: 1.125rem;
+      }
+      .info-text {
+        font-size: clamp(1.35rem, 5.5vw, 1.85rem);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Name oben links -->
+  <div class="brand-name">Steffen H.</div>
+
+  <!-- Interaktives LoveFrom 'i' oben rechts -->
+  <button
+    type="button"
+    class="info-btn"
+    id="info-toggle"
+    aria-label="Informationen anzeigen"
+    aria-expanded="false"
+  >
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <circle class="info-circle" cx="16" cy="16" r="14.0" />
+      <circle class="info-dot" id="info-dot" cx="16" cy="9.8" r="1.85" />
+      <line class="info-bar" id="info-bar-1" x1="16" y1="14.1" x2="16" y2="22.4" />
+      <line class="info-bar" id="info-bar-2" x1="16" y1="14.1" x2="16" y2="22.4" />
+    </svg>
+  </button>
+
+  <!-- Info-Overlay beim Öffnen des 'i'-Buttons -->
+  <div class="info-overlay" id="info-overlay" aria-hidden="true">
+    <svg id="info-stage-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <g id="info-center-group" transform="translate(800, 450)">
+        <path id="info-orbit-path" />
+      </g>
+    </svg>
+    <div class="info-content">
+      <p class="info-text">Fotografie, Technik und Design.</p>
+    </div>
+  </div>
+
+  <main class="stage" aria-label="Steffen H.">
+    <!--
+      Adaptive SVG-Bühne: viewBox wird dynamisch an das jeweilige Seitenverhältnis (Hoch-/Querformat)
+      angepasst, sodass das 'S' auf jedem Gerät (Smartphone, Tablet, Desktop) perfekt proportioniert bleibt.
+    -->
+    <svg id="main-stage-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">
+      <g id="s-center-group" transform="translate(800, 450)">
+        <!-- Sichtbare geometrische 'S'-Linie -->
+        <path id="lovefrom-s-path" />
+        <!-- Unsichtbarer, großzügiger Hit-Pfad (nur während der 2s-Ruhephase aktiv) -->
+        <path id="lovefrom-s-hit" />
+      </g>
+    </svg>
+  </main>
+
+  <script>
+    /**
+     * Präzisions-Engine für das LoveFrom 'S' (Snake-Schiene + Apple-Spring-Physik)
+     * & exakte LoveFrom 'i' <-> '×' Interpolation.
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      const svg = document.getElementById('main-stage-svg');
+      const centerGroup = document.getElementById('s-center-group');
+      const path = document.getElementById('lovefrom-s-path');
+      const hitPath = document.getElementById('lovefrom-s-hit');
+      const infoToggle = document.getElementById('info-toggle');
+      const infoOverlay = document.getElementById('info-overlay');
+      const infoSvg = document.getElementById('info-stage-svg');
+      const infoCenterGroup = document.getElementById('info-center-group');
+      const infoOrbitPath = document.getElementById('info-orbit-path');
+      const infoDot = document.getElementById('info-dot');
+      const infoBar1 = document.getElementById('info-bar-1');
+      const infoBar2 = document.getElementById('info-bar-2');
+
+      /* ---------------------------------------------------------
+         0. Hochauflösendes Tab- & Apple-Touch-Icon (512x512 PNG)
+            Schwarzes 'S' im voll ausgefüllten weißen Kreis
+      --------------------------------------------------------- */
+      (function generateTabIcons() {
+        try {
+          const size = 512;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          // Voll ausgefüllter weißer Kreis
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Exaktes geometrisches 'S' (identische Proportionen wie auf der Bühne)
+          // Original-S: x von -260 bis +260 (Breite 520), Bogenzentren bei ±180, Radius 55, y von -110 bis +110, Strichstärke 12.5
+          const scale = 0.62;
+          const cx = size / 2;
+          const cy = size / 2;
+
+          ctx.strokeStyle = '#1d1d1f';
+          ctx.lineWidth = 12.5 * scale * 1.45;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          ctx.beginPath();
+          ctx.moveTo(cx + 260 * scale, cy - 110 * scale);
+          ctx.lineTo(cx - 180 * scale, cy - 110 * scale);
+          ctx.arc(cx - 180 * scale, cy - 55 * scale, 55 * scale, -Math.PI / 2, Math.PI / 2, true);
+          ctx.lineTo(cx + 180 * scale, cy);
+          ctx.arc(cx + 180 * scale, cy + 55 * scale, 55 * scale, -Math.PI / 2, Math.PI / 2, false);
+          ctx.lineTo(cx - 260 * scale, cy + 110 * scale);
+          ctx.stroke();
+
+          const pngUrl = canvas.toDataURL('image/png');
+          const appleIcon = document.getElementById('dynamic-apple-icon');
+          if (appleIcon) appleIcon.href = pngUrl;
+        } catch (err) {
+          // Fallback auf das inline SVG-Favicon bleibt aktiv
+        }
+      })();
+
+      /* ---------------------------------------------------------
+         1. Exakte LoveFrom 'i' <-> '×' Frame-Interpolation
+            & deterministische 90°-Linienbahn im Info-Overlay
+      --------------------------------------------------------- */
+      let infoOpen = false;
+      let infoProgress = 0; // 0 = 'i', 1 = '×'
+      let infoAnimFrame = null;
+
+      // Lange, fest definierte 90°-Strecke um den zentralen Textbereich herum:
+      // Alle Koordinaten halten mindestens ±450px horizontal und ±130px vertikal Abstand
+      // zum Textzentrum (0, 0), sodass die Linie den Text niemals berührt.
+      let infoEpisodePaths = [];
+      let infoEpisodeIndex = 0;
+      let infoEpisodeHead = 0;
+      let infoGapTimer = 0;
+      let infoInGap = false;
+      const INFO_SEGMENT_LEN_LANDSCAPE = 860;
+      const INFO_SEGMENT_LEN_PORTRAIT = 640;
+
+      /**
+       * Erzeugt aus einer Folge rechtwinkliger (horizontaler/vertikaler) Punkte
+       * einen exakten SVG-Pfad mit weichen 90°-Kreisbögen (wie beim 'S' auf Seite 1).
+       */
+      function createRoundedOrthoPath(points, radius) {
+        if (points.length < 2) return { d: '', length: 0 };
+
+        let d = `M ${points[0][0].toFixed(1)} ${points[0][1].toFixed(1)}`;
+        let curX = points[0][0];
+        let curY = points[0][1];
+        let totalLen = 0;
+
+        for (let i = 1; i < points.length - 1; i++) {
+          const [p0x, p0y] = points[i - 1];
+          const [p1x, p1y] = points[i];
+          const [p2x, p2y] = points[i + 1];
+
+          const dx1 = p1x - p0x;
+          const dy1 = p1y - p0y;
+          const len1 = Math.hypot(dx1, dy1);
+
+          const dx2 = p2x - p1x;
+          const dy2 = p2y - p1y;
+          const len2 = Math.hypot(dx2, dy2);
+
+          if (len1 < 1 || len2 < 1) continue;
+
+          const r = Math.min(radius, len1 * 0.45, len2 * 0.45);
+          const ux1 = dx1 / len1;
+          const uy1 = dy1 / len1;
+          const ux2 = dx2 / len2;
+          const uy2 = dy2 / len2;
+
+          // Eintrittspunkt in die 90°-Rundung
+          const entryX = p1x - ux1 * r;
+          const entryY = p1y - uy1 * r;
+
+          // Austrittspunkt aus der 90°-Rundung
+          const exitX = p1x + ux2 * r;
+          const exitY = p1y + uy2 * r;
+
+          // Gerade bis zum Kurvenbeginn
+          d += ` L ${entryX.toFixed(1)} ${entryY.toFixed(1)}`;
+          totalLen += Math.hypot(entryX - curX, entryY - curY);
+
+          // Exakter 90°-Kreisbogen (sweep-flag aus dem Kreuzprodukt bestimmt)
+          const cross = ux1 * uy2 - uy1 * ux2;
+          const sweep = cross > 0 ? 1 : 0;
+          d += ` A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 ${sweep} ${exitX.toFixed(1)} ${exitY.toFixed(1)}`;
+          totalLen += (Math.PI / 2) * r;
+
+          curX = exitX;
+          curY = exitY;
+        }
+
+        const [lastX, lastY] = points[points.length - 1];
+        d += ` L ${lastX.toFixed(1)} ${lastY.toFixed(1)}`;
+        totalLen += Math.hypot(lastX - curX, lastY - curY);
+
+        return { d, length: totalLen };
+      }
+
+      function buildDeterministicInfoTrack(vw, vh) {
+        const halfW = vw / 2;
+        const halfH = vh / 2;
+        const isPortrait = vh > vw;
+        const segLen = isPortrait ? INFO_SEGMENT_LEN_PORTRAIT : INFO_SEGMENT_LEN_LANDSCAPE;
+
+        // Exakter Randabstand: Sobald das Ende der Linie den Bildschirmrand (halfW / halfH)
+        // verlässt, ist sie zu 100 % aus dem Sichtfeld verschwunden.
+        const outX = halfW + 40;
+        const outY = halfH + 40;
+
+        // 1. Sperrzone um den zentralen Text ("Fotografie, Technik und Design."):
+        // Hält immer mindestens 90 Einheiten Luft rund um den gesamten Textblock.
+        const textHalfW = isPortrait ? Math.min(340, halfW * 0.72) : 410;
+        const textHalfH = isPortrait ? 75 : 55;
+        const safeTextX = textHalfW + 90;
+        const safeTextY = textHalfH + 90;
+
+        // 2. Sperrzone oben links ("Steffen H.") und oben rechts ("i" / "×"):
+        // Der Header liegt bei ca. y = -halfH + 65; wir halten mindestens 175 Einheiten Abstand nach oben.
+        const headerSafeY = -halfH + 175;
+        const bottomSafeY = halfH - 75;
+
+        // Sichere Korridore innerhalb des sichtbaren Bereichs (garantiert kollisionsfrei):
+        const innerX = Math.min(safeTextX, halfW - 125);
+        const outerX = Math.min(innerX + 115, halfW - 55);
+
+        const topInnerY = Math.max(-safeTextY, headerSafeY + 65);
+        const topOuterY = Math.max(-safeTextY - 65, headerSafeY);
+
+        const botInnerY = Math.min(safeTextY, bottomSafeY - 65);
+        const botOuterY = Math.min(safeTextY + 65, bottomSafeY);
+
+        const cornerRadius = 55; // Identischer 90°-Rundungsradius wie beim 'S' auf Seite 1
+
+        // 8 abwechslungsreiche, deterministische Episoden mit exakt rechtwinkligen 90°-Kurven:
+        // Jede Linie hält sicheren Abstand zum Text, zu "Steffen H." (oben links) und zum "×" (oben rechts).
+        const episodes = [
+          // 1: Links oben rein -> oben & rechts um den Text -> unten links raus
+          [
+            [-outX, topOuterY],
+            [outerX, topOuterY],
+            [outerX, botInnerY],
+            [-innerX, botInnerY],
+            [-innerX, outY]
+          ],
+          // 2: Unten rechts rein -> unten & links um den Text -> oben rechts raus (unterhalb Header)
+          [
+            [innerX, outY],
+            [innerX, botOuterY],
+            [-outerX, botOuterY],
+            [-outerX, topInnerY],
+            [outX, topInnerY]
+          ],
+          // 3: Rechts unten rein -> unten durch & links hoch -> oben links raus (unterhalb "Steffen H.")
+          [
+            [outX, botInnerY],
+            [-innerX, botInnerY],
+            [-innerX, topOuterY],
+            [-outX, topOuterY]
+          ],
+          // 4: Unten links rein -> links hoch & oben rüber -> rechts oben raus (unterhalb "×")
+          [
+            [-outerX, outY],
+            [-outerX, topInnerY],
+            [innerX, topInnerY],
+            [innerX, botOuterY],
+            [outX, botOuterY]
+          ],
+          // 5: Rechts oben rein -> oben rüber, links runter, unten rüber -> unten rechts raus
+          [
+            [outX, topOuterY],
+            [-innerX, topOuterY],
+            [-innerX, botInnerY],
+            [outerX, botInnerY],
+            [outerX, outY]
+          ],
+          // 6: Unten rechts (außen) rein -> rechts hoch & oben rüber -> links oben raus
+          [
+            [outerX, outY],
+            [outerX, topInnerY],
+            [-outerX, topInnerY],
+            [-outerX, botOuterY],
+            [-outX, botOuterY]
+          ],
+          // 7: Links unten rein -> unten rüber & rechts hoch -> rechts oben raus
+          [
+            [-outX, botOuterY],
+            [innerX, botOuterY],
+            [innerX, topOuterY],
+            [outX, topOuterY]
+          ],
+          // 8: Links oben (innen) rein -> oben rüber, rechts runter -> unten links raus
+          [
+            [-outX, topInnerY],
+            [outerX, topInnerY],
+            [outerX, botOuterY],
+            [-innerX, botOuterY],
+            [-innerX, outY]
+          ]
+        ];
+
+        // Jede Episode wird als eigener sauberer Pfad gespeichert.
+        // Sobald das Schweif-Ende (head - segLen) bei `built.length` den Rand verlässt,
+        // folgt eine exakte 0,5s-Pause, bevor die nächste Episode (auch von 8 -> 1) direkt am Rand eintritt!
+        infoEpisodePaths = episodes.map((ep) => {
+          const built = createRoundedOrthoPath(ep, cornerRadius);
+          return {
+            d: built.d,
+            length: built.length,
+            segLen
+          };
+        });
+
+        applyCurrentInfoEpisode();
+      }
+
+      function applyCurrentInfoEpisode() {
+        if (!infoEpisodePaths.length) return;
+        const ep = infoEpisodePaths[infoEpisodeIndex];
+        const gapLen = ep.length + ep.segLen + 2000;
+        infoOrbitPath.setAttribute('d', ep.d);
+        infoOrbitPath.setAttribute('stroke-dasharray', `${ep.segLen.toFixed(1)} ${gapLen.toFixed(1)}`);
+        infoOrbitPath.setAttribute('stroke-dashoffset', ep.segLen.toFixed(2));
+      }
+
+      function updateInfoOrbit(dt) {
+        if (!infoOpen || !infoEpisodePaths.length) return;
+
+        if (infoInGap) {
+          infoGapTimer += dt;
+          if (infoGapTimer >= 0.5) {
+            // Exakt nach 0,5 Sekunden startet die nächste Episode (nach #8 wieder #1) sofort am Rand
+            infoInGap = false;
+            infoGapTimer = 0;
+            infoEpisodeIndex = (infoEpisodeIndex + 1) % infoEpisodePaths.length;
+            infoEpisodeHead = 0;
+            applyCurrentInfoEpisode();
+          }
+          return;
+        }
+
+        const ep = infoEpisodePaths[infoEpisodeIndex];
+        const speed = 520;
+        infoEpisodeHead += speed * dt;
+
+        // Sobald das hintere Ende der Linie (infoEpisodeHead - ep.segLen) den Endpunkt (ep.length)
+        // außerhalb des Bildschirms erreicht hat, ist die Linie komplett verschwunden -> 0,5s Pause!
+        if (infoEpisodeHead >= ep.length + ep.segLen) {
+          infoOrbitPath.setAttribute('stroke-dashoffset', (-ep.length).toFixed(2));
+          infoInGap = true;
+          infoGapTimer = 0;
+          return;
+        }
+
+        const dashOffset = ep.segLen - infoEpisodeHead;
+        infoOrbitPath.setAttribute('stroke-dashoffset', dashOffset.toFixed(2));
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function easeOutQuart(t) {
+        return 1 - Math.pow(1 - t, 4);
+      }
+
+      function renderInfoIcon(t) {
+        // LoveFrom-Choreografie mit echter Drehung:
+        // 1. Der Punkt fällt ins Zentrum (16, 16) und verschmilzt mit dem Stamm (0% -> 35%).
+        // 2. Gleichzeitig streckt sich der Stamm symmetrisch auf die Diagonalenlänge.
+        // 3. Währenddessen dreht sich Balken 1 von 0° auf +45° und Balken 2 dreht
+        //    weiter von 0° auf +135° (= -45°), sodass sich das gesamte 'i' sichtbar dreht!
+        const dotT = easeInOutCubic(Math.min(1, t / 0.34));
+        const stretchT = easeInOutCubic(Math.min(1, t / 0.55));
+        const spin1T = easeInOutCubic(Math.max(0, (t - 0.14) / 0.72));
+        const spin2T = easeInOutCubic(Math.max(0, (t - 0.24) / 0.76));
+
+        // Punkt wandert von y=9.8 ins Zentrum y=16.0 und verschwindet im Balken
+        const dotY = 9.8 + (16.0 - 9.8) * dotT;
+        const dotR = 1.85 * (1 - dotT);
+        infoDot.setAttribute('cy', dotY.toFixed(2));
+        infoDot.setAttribute('r', Math.max(0, dotR).toFixed(2));
+        infoDot.style.opacity = dotT >= 0.98 ? '0' : '1';
+
+        // Balken strecken sich symmetrisch um (16, 16) auf die exakte Diagonalenlänge
+        const y1 = 14.1 + (9.6 - 14.1) * stretchT;
+        const y2 = 22.4;
+
+        infoBar1.setAttribute('y1', y1.toFixed(2));
+        infoBar1.setAttribute('y2', y2.toFixed(2));
+        infoBar2.setAttribute('y1', y1.toFixed(2));
+        infoBar2.setAttribute('y2', y2.toFixed(2));
+
+        // Aktive Rotation im Uhrzeigersinn: Balken 1 auf +45°, Balken 2 auf +135°
+        const angle1 = 45 * spin1T;
+        const angle2 = 135 * spin2T;
+        infoBar1.setAttribute('transform', `rotate(${angle1.toFixed(2)} 16 16)`);
+        infoBar2.setAttribute('transform', `rotate(${angle2.toFixed(2)} 16 16)`);
+      }
+
+      function animateInfoTo(target) {
+        if (infoAnimFrame) cancelAnimationFrame(infoAnimFrame);
+        let last = performance.now();
+        const speed = 1 / 0.42; // 420ms knackige, flüssige LoveFrom-Dauer
+
+        function step(now) {
+          const dt = Math.min((now - last) / 1000, 0.05);
+          last = now;
+
+          if (target === 1) {
+            infoProgress = Math.min(1, infoProgress + speed * dt);
+          } else {
+            infoProgress = Math.max(0, infoProgress - speed * dt);
+          }
+
+          renderInfoIcon(infoProgress);
+
+          if ((target === 1 && infoProgress < 1) || (target === 0 && infoProgress > 0)) {
+            infoAnimFrame = requestAnimationFrame(step);
+          } else {
+            infoAnimFrame = null;
+          }
+        }
+        infoAnimFrame = requestAnimationFrame(step);
+      }
+
+      function setInfoOpen(open) {
+        infoOpen = open;
+        infoToggle.classList.toggle('is-open', open);
+        infoOverlay.classList.toggle('is-visible', open);
+        infoToggle.setAttribute('aria-expanded', String(open));
+        infoOverlay.setAttribute('aria-hidden', String(!open));
+
+        if (open) {
+          // Startet jedes Mal sauber mit Episode 1 am Bildschirmrand
+          infoEpisodeIndex = 0;
+          infoEpisodeHead = 0;
+          infoInGap = false;
+          infoGapTimer = 0;
+          applyCurrentInfoEpisode();
+          // Setzt das 'S' im Hintergrund komplett auf Anfang zurück
+          resetToEnter();
+        } else {
+          // Startet die 'S'-Animation beim Schließen des Overlays komplett neu von rechts
+          resetToEnter();
+        }
+
+        animateInfoTo(open ? 1 : 0);
+      }
+
+      renderInfoIcon(0);
+
+      infoToggle.addEventListener('click', () => {
+        setInfoOpen(!infoOpen);
+      });
+
+      infoOverlay.addEventListener('click', (e) => {
+        if (e.target === infoOverlay) setInfoOpen(false);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && infoOpen) {
+          setInfoOpen(false);
+        }
+      });
+
+      /* ---------------------------------------------------------
+         2. Responsive ViewBox-Anpassung für alle Formate
+      --------------------------------------------------------- */
+      let viewWidth = 1600;
+      let viewHeight = 900;
+
+      function updateResponsiveViewport() {
+        const w = window.innerWidth || 1600;
+        const h = window.innerHeight || 900;
+        const aspect = w / h;
+
+        if (aspect >= 1) {
+          viewHeight = 900;
+          viewWidth = Math.max(1150, 900 * aspect);
+        } else {
+          viewWidth = 1050;
+          viewHeight = 1050 / aspect;
+        }
+
+        svg.setAttribute('viewBox', `0 0 ${viewWidth.toFixed(1)} ${viewHeight.toFixed(1)}`);
+        centerGroup.setAttribute('transform', `translate(${(viewWidth / 2).toFixed(1)}, ${(viewHeight / 2).toFixed(1)})`);
+
+        infoSvg.setAttribute('viewBox', `0 0 ${viewWidth.toFixed(1)} ${viewHeight.toFixed(1)}`);
+        infoCenterGroup.setAttribute('transform', `translate(${(viewWidth / 2).toFixed(1)}, ${(viewHeight / 2).toFixed(1)})`);
+        buildDeterministicInfoTrack(viewWidth, viewHeight);
+      }
+
+      updateResponsiveViewport();
+      window.addEventListener('resize', updateResponsiveViewport);
+
+      /* ---------------------------------------------------------
+         3. Geometrische Snake-Schiene (exakte Geraden + 180°-Bögen)
+      --------------------------------------------------------- */
+      // Die Schiene führt von weit rechts (x = +2200, y = -110) in die exakte 'S'-Kontur
+      // und läuft unten nach weit links (x = -2200, y = +110) wieder hinaus.
+      // Dadurch zieht sich die Linie wie bei Snake durch die Form, ohne dass sich
+      // die Bögen jemals verdrehen oder verformen.
+      const RAIL_EXTENT = 2200;
+      const ARC_CENTER_X = 180;
+      const ARC_RADIUS = 55;
+      const S_ARM_END = 260;
+
+      const RAIL_PATH_D = [
+        `M ${RAIL_EXTENT} -110`,
+        `L ${-ARC_CENTER_X} -110`,
+        `A ${ARC_RADIUS} ${ARC_RADIUS} 0 0 0 ${-ARC_CENTER_X} 0`,
+        `L ${ARC_CENTER_X} 0`,
+        `A ${ARC_RADIUS} ${ARC_RADIUS} 0 0 1 ${ARC_CENTER_X} 110`,
+        `L ${-RAIL_EXTENT} 110`
+      ].join(' ');
+
+      path.setAttribute('d', RAIL_PATH_D);
+      hitPath.setAttribute('d', RAIL_PATH_D);
+
+      // Bogenlängen exakt berechnen, damit Ruheposition & Enden-Reaktion auf den Millimeter stimmen
+      const SEG_ENTRY = RAIL_EXTENT - S_ARM_END;                  // Einlaufstrecke rechts bis S-Spitze
+      const SEG_TOP_ARM = S_ARM_END - (-ARC_CENTER_X);            // 260 - (-180) = 440
+      const SEG_TOP_ARC = Math.PI * ARC_RADIUS;                   // ~172.79
+      const SEG_MID = ARC_CENTER_X * 2;                           // 360
+      const SEG_BOT_ARC = Math.PI * ARC_RADIUS;                   // ~172.79
+      const SEG_BOT_ARM = ARC_CENTER_X - (-S_ARM_END);            // 180 - (-260) = 440
+      const SEG_EXIT = (-S_ARM_END) - (-RAIL_EXTENT);             // Auslaufstrecke links ab S-Spitze
+
+      const S_VISIBLE_LENGTH = SEG_TOP_ARM + SEG_TOP_ARC + SEG_MID + SEG_BOT_ARC + SEG_BOT_ARM;
+      const TOTAL_RAIL_LENGTH = SEG_ENTRY + S_VISIBLE_LENGTH + SEG_EXIT;
+
+      // In der Ruheposition (pos = 0) liegt das sichtbare Segment exakt auf dem geometrischen 'S':
+      // Startpunkt bei SEG_ENTRY (rechts oben bei x=+260, y=-110)
+      // Endpunkt bei SEG_ENTRY + S_VISIBLE_LENGTH (links unten bei x=-260, y=+110)
+      const REST_HEAD_OFFSET = SEG_ENTRY + S_VISIBLE_LENGTH;
+      const HUGE_GAP = TOTAL_RAIL_LENGTH + 3000;
+      let lastDashLength = -1;
+
+      function applySnakeSegment(headPos, tipExtension, horizontalShift) {
+        // Optimiert für echte 120Hz+ ProMotion-Displays:
+        // Direkte SVG-Attribut-Updates statt teurer CSS-Style-Recalculations
+        // und Aktualisierung von stroke-dasharray nur dann, wenn sich die Länge tatsächlich ändert.
+        const currentLength = S_VISIBLE_LENGTH + tipExtension * 2;
+        const currentHead = REST_HEAD_OFFSET + headPos + horizontalShift + tipExtension;
+        const dashOffset = currentLength - currentHead;
+
+        if (Math.abs(currentLength - lastDashLength) > 0.01) {
+          const dashArrayStr = `${currentLength.toFixed(2)} ${HUGE_GAP.toFixed(2)}`;
+          path.setAttribute('stroke-dasharray', dashArrayStr);
+          hitPath.setAttribute('stroke-dasharray', dashArrayStr);
+          lastDashLength = currentLength;
+        }
+
+        const dashOffsetStr = dashOffset.toFixed(2);
+        path.setAttribute('stroke-dashoffset', dashOffsetStr);
+        hitPath.setAttribute('stroke-dashoffset', dashOffsetStr);
+      }
+
+      /* ---------------------------------------------------------
+         4. Zustandsmaschine & Apple-Spring-Physik
+      --------------------------------------------------------- */
+      // Zustände: 'ENTERING' | 'SETTLING' | 'IDLE' | 'EXITING' | 'PAUSE'
+      let state = 'ENTERING';
+      let idleTimer = 0;
+      let pauseTimer = 0;
+
+      // Position des Snake-Kopfes relativ zur Ruheposition (0 = exaktes S)
+      let headPos = -S_VISIBLE_LENGTH - 950;
+      let headVel = 0;
+
+      // Federphysik für das Herausspringen der beiden Enden ('piep')
+      let tipExtension = 0;
+      let tipVel = 0;
+
+      // Federphysik für horizontales Ziehen (nur links/rechts, verdreht nichts!)
+      let dragX = 0;
+      let dragVelX = 0;
+      let targetDragX = 0;
+
+      // Pointer-Tracking (Maus & Touch)
+      let isDragging = false;
+      let activePointerId = null;
+      let pointerDownClientX = 0;
+      let hasMovedSignificantly = false;
+
+      function setInteractive(enabled) {
+        if (enabled) {
+          hitPath.classList.add('is-interactive');
+        } else {
+          hitPath.classList.remove('is-interactive', 'is-dragging');
+          isDragging = false;
+          activePointerId = null;
+          targetDragX = 0;
+        }
+      }
+
+      function resetToEnter() {
+        state = 'ENTERING';
+        lastDashLength = -1;
+        // Startet rechts außerhalb des sichtbaren Bildschirms und gleitet in ruhigem,
+        // konstantem Tempo hinein, bevor auf den letzten Zentimetern die Feder greift.
+        const offscreenOffset = (viewWidth / 2) + 450;
+        headPos = -(S_VISIBLE_LENGTH + offscreenOffset);
+        headVel = 1350; // Angenehmes, gleichmäßiges Einlauftempo (passend zum Auslauf)
+        tipExtension = 0;
+        tipVel = 0;
+        dragX = 0;
+        dragVelX = 0;
+        targetDragX = 0;
+        idleTimer = 0;
+        setInteractive(false);
+      }
+
+      function triggerTipBeep() {
+        // Beide S-Enden springen kurz symmetrisch raus ('piep') und federn sofort zurück
+        tipVel = 340;
+      }
+
+      /* ---------------------------------------------------------
+         5. Pointer Events (Maus & Touch – nur in IDLE aktiv)
+      --------------------------------------------------------- */
+      hitPath.addEventListener('pointerdown', (e) => {
+        if (state !== 'IDLE') return;
+        e.preventDefault();
+
+        isDragging = true;
+        activePointerId = e.pointerId;
+        hasMovedSignificantly = false;
+        pointerDownClientX = e.clientX;
+
+        hitPath.setPointerCapture(e.pointerId);
+        hitPath.classList.add('is-dragging');
+      });
+
+      hitPath.addEventListener('pointermove', (e) => {
+        if (!isDragging || e.pointerId !== activePointerId || state !== 'IDLE') return;
+
+        const rect = svg.getBoundingClientRect();
+        const scaleX = viewWidth / (rect.width || 1);
+        const rawDx = (e.clientX - pointerDownClientX) * scaleX;
+
+        if (Math.abs(rawDx) > 5) {
+          hasMovedSignificantly = true;
+        }
+
+        // Reine horizontale Reaktion: nach links/rechts ziehen dehnt & bewegt die Enden
+        // auf der Schiene, ohne dass sich die Geometrie nach oben/unten verdreht.
+        const maxPull = 95;
+        targetDragX = Math.max(-maxPull, Math.min(maxPull, rawDx * 0.5));
+      });
+
+      function endPointerInteraction(e) {
+        if (!isDragging || (e && e.pointerId !== activePointerId)) return;
+
+        if (hitPath.hasPointerCapture(activePointerId)) {
+          hitPath.releasePointerCapture(activePointerId);
+        }
+
+        isDragging = false;
+        activePointerId = null;
+        hitPath.classList.remove('is-dragging');
+        targetDragX = 0;
+
+        // Kurzer Klick/Tap ohne Ziehen -> 'piep'-Impuls an beiden Enden
+        if (!hasMovedSignificantly && state === 'IDLE') {
+          triggerTipBeep();
+        }
+
+        // Volle 2 Sekunden Ruhezeit nach Interaktion
+        idleTimer = 0;
+      }
+
+      hitPath.addEventListener('pointerup', endPointerInteraction);
+      hitPath.addEventListener('pointercancel', endPointerInteraction);
+
+      /* ---------------------------------------------------------
+         6. Haupt-Physik-Loop (dt-stabilisiert für 60Hz & 120Hz)
+      --------------------------------------------------------- */
+      resetToEnter();
+      let lastTimestamp = null;
+
+      function tick(timestamp) {
+        if (lastTimestamp === null) lastTimestamp = timestamp;
+        const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+        lastTimestamp = timestamp;
+
+        if (infoOpen) {
+          // Solange Seite 2 geöffnet ist, bleibt das 'S' im Hintergrund auf Ausgangsposition pausiert
+          applySnakeSegment(headPos, 0, 0);
+          updateInfoOrbit(dt);
+          requestAnimationFrame(tick);
+          return;
+        }
+
+        if (state === 'ENTERING') {
+          // Ruhiger, angenehmer Einlauf mit konstanten 1350 Einheiten/Sekunde (wie beim Auslauf)
+          const cruiseSpeed = 1350;
+          headVel = cruiseSpeed;
+          headPos += headVel * dt;
+
+          // Sobald das S fast an der Zielposition ist, übernimmt die Apple-Spring-Physik
+          // mit exakt diesem Schwung für den feinen Überschwinger & Wobble
+          if (headPos >= -115) {
+            state = 'SETTLING';
+          }
+        } else if (state === 'SETTLING') {
+          // Gedämpfte Apple-Spring-Physik um die Mittelachse (headPos = 0)
+          const stiffness = 135;
+          const damping = 13.5;
+          const force = -stiffness * headPos - damping * headVel;
+          headVel += force * dt;
+          headPos += headVel * dt;
+
+          if (Math.abs(headPos) < 0.35 && Math.abs(headVel) < 2.0) {
+            headPos = 0;
+            headVel = 0;
+            state = 'IDLE';
+            idleTimer = 0;
+            setInteractive(true);
+          }
+        } else if (state === 'IDLE') {
+          const isSettled =
+            !isDragging &&
+            Math.abs(dragX) < 0.4 &&
+            Math.abs(tipExtension) < 0.4;
+
+          if (isSettled) {
+            idleTimer += dt;
+            if (idleTimer >= 3.0) {
+              // Nach 3 Sekunden Ruhe: Interaktion sperren und das untere linke Ende
+              // zieht die gesamte Linie wieder wie bei Snake nach links aus dem Bild.
+              setInteractive(false);
+              state = 'EXITING';
+              headVel = 220;
+            }
+          } else {
+            idleTimer = 0;
+          }
+        } else if (state === 'EXITING') {
+          // Sanft beschleunigter Auslauf auf dieselbe angenehme Reisegeschwindigkeit (1350)
+          headVel = Math.min(1350, headVel + 1850 * dt);
+          headPos += headVel * dt;
+
+          const exitTarget = S_VISIBLE_LENGTH + (viewWidth / 2) + 450;
+          if (headPos >= exitTarget) {
+            headPos = exitTarget;
+            state = 'PAUSE';
+            pauseTimer = 0;
+          }
+        } else if (state === 'PAUSE') {
+          pauseTimer += dt;
+          if (pauseTimer >= 0.25) {
+            resetToEnter();
+          }
+        }
+
+        // Federphysik für den 'piep'-Impuls der beiden Enden
+        const tipForce = -260 * tipExtension - 16.5 * tipVel;
+        tipVel += tipForce * dt;
+        tipExtension += tipVel * dt;
+
+        // Federphysik für horizontales Ziehen (links/rechts)
+        const dragStiffness = isDragging ? 240 : 185;
+        const dragDamping = isDragging ? 22 : 14;
+        const dragForce = dragStiffness * (targetDragX - dragX) - dragDamping * dragVelX;
+        dragVelX += dragForce * dt;
+        dragX += dragVelX * dt;
+
+        // Wenn horizontal gezogen wird, ziehen sich die Enden zusätzlich leicht elastisch mit
+        const combinedTipExtension = tipExtension + Math.abs(dragX) * 0.28;
+        const horizontalRailShift = -dragX * 0.65;
+
+        applySnakeSegment(headPos, combinedTipExtension, horizontalRailShift);
+        updateInfoOrbit(dt);
+
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>
